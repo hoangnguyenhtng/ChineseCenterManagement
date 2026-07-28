@@ -1,0 +1,28 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} · CTMS{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+    <a class="ctms-admin-brand" href="{% url 'admin:index' %}">
+        <span class="ctms-admin-mark">中</span>
+        <span>
+            <strong>Hán Ngữ Centre</strong>
+            <small>Quản trị hệ thống</small>
+        </span>
+    </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+<script>
+    document.documentElement.dataset.theme = "light";
+    try { localStorage.removeItem("theme"); } catch (error) {}
+</script>
+{% endblock %}

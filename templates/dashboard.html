@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Tổng quan · CTMS{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Bảng điều khiển</p>
+        <h1>Chào {{ user.full_name|default:user.username }},</h1>
+        <p class="heading-copy">Theo dõi những thông tin quan trọng của trung tâm tại một nơi.</p>
+    </div>
+    {% if user.is_staff %}
+    <div class="heading-actions">
+        <a class="button button-secondary" href="/admin/">Quản trị dữ liệu</a>
+        {% if can_view_admissions %}
+        <a class="button button-primary" href="/admin/crm/lead/add/">
+            <span aria-hidden="true">＋</span> Thêm lead mới
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+
+{% if can_view_admissions or can_view_training or can_view_finance %}
+<section class="metric-grid" aria-label="Chỉ số chính">
+    {% if can_view_training or can_view_admissions %}
+    <article class="metric-card">
+        <div class="metric-icon icon-indigo">
+            <svg aria-hidden="true"><use href="#icon-student"></use></svg>
+        </div>
+        <div class="metric-copy">
+            <span>Học viên đang học</span>
+            <strong>{{ active_students|intcomma }}</strong>
+            <small>Hồ sơ có trạng thái đang học</small>
+        </div>
+    </article>
+    {% endif %}
+
+    {% if can_view_training %}
+    <article class="metric-card">
+        <div class="metric-icon icon-cyan">
+            <svg aria-hidden="true"><use href="#icon-book"></use></svg>
+        </div>
+        <div class="metric-copy">
+            <span>Lớp đang hoạt động</span>
+            <strong>{{ active_classes|intcomma }}</strong>
+            <small>{{ active_teachers }} giáo viên sẵn sàng</small>
+        </div>
+    </article>
+    {% endif %}
+
+    {% if can_view_admissions %}
+    <article class="metric-card">
+        <div class="metric-icon icon-amber">
+            <svg aria-hidden="true"><use href="#icon-users"></use></svg>
+        </div>
+        <div class="metric-copy">
+            <span>Lead tuyển sinh</span>
+            <strong>{{ total_leads|intcomma }}</strong>
+            <small><b>{{ conversion_rate }}%</b> chuyển đổi · {{ converted_leads }} nhập học</small>
+        </div>
+    </article>
+    {% endif %}
+
+    {% if can_view_finance %}
+    <article class="metric-card">
+        <div class="metric-icon icon-emerald">
+            <svg aria-hidden="true"><use href="#icon-wallet"></use></svg>
+        </div>
+        <div class="metric-copy">
+            <span>Doanh thu đã xác nhận</span>
+            <strong class="metric-money">{{ total_revenue|intcomma }} ₫</strong>
+            <small>Tổng giao dịch hợp lệ</small>
+        </div>
+    </article>
+
+    <article class="metric-card metric-alert">
+        <div class="metric-icon icon-rose">!</div>
+        <div class="metric-copy">
+            <span>Công nợ quá hạn</span>
+            <strong class="metric-money">{{ total_overdue|intcomma }} ₫</strong>
+            <small><b>{{ overdue_invoices }}</b> hóa đơn cần xử lý</small>
+        </div>
+    </article>
+    {% endif %}
+</section>
+{% endif %}
+
+<section class="dashboard-grid">
+    {% if can_view_admissions %}
+    <article class="panel">
+        <header class="panel-heading">
+            <div>
+                <p class="eyebrow">Tuyển sinh</p>
+                <h2>Lead mới gần đây</h2>
+            </div>
+            <a href="/admin/crm/lead/">Xem tất cả <span aria-hidden="true">→</span></a>
+        </header>
+        <div class="record-list">
+            {% for lead in recent_leads %}
+            <a class="record-row" href="/admin/crm/lead/{{ lead.pk }}/change/">
+                <span class="record-avatar">{{ lead.full_name|slice:":1"|upper }}</span>
+                <span class="record-main">
+                    <strong>{{ lead.full_name }}</strong>
+                    <small>{{ lead.phone }} · {{ lead.get_source_display }}</small>
+                </span>
+                <span class="badge badge-neutral">{{ lead.get_status_display }}</span>
+            </a>
+            {% empty %}
+            <div class="empty-state">Chưa có lead tuyển sinh.</div>
+            {% endfor %}
+        </div>
+    </article>
+    {% endif %}
+
+    {% if can_view_finance %}
+    <article class="panel">
+        <header class="panel-heading">
+            <div>
+                <p class="eyebrow">Tài chính</p>
+                <h2>Thanh toán gần đây</h2>
+            </div>
+            <a href="/admin/finance/payment/">Xem tất cả <span aria-hidden="true">→</span></a>
+        </header>
+        <div class="record-list">
+            {% for payment in recent_payments %}
+            <a class="record-row" href="/admin/finance/payment/{{ payment.pk }}/change/">
+                <span class="record-avatar avatar-green">{{ payment.student.full_name|slice:":1"|upper }}</span>
+                <span class="record-main">
+                    <strong>{{ payment.student.full_name }}</strong>
+                    <small>{{ payment.code }} · {{ payment.paid_at|date:"d/m/Y H:i" }}</small>
+                </span>
+                <span class="record-value">
+                    <strong>+{{ payment.amount|intcomma }} ₫</strong>
+                    <small>{{ payment.get_method_display }}</small>
+                </span>
+            </a>
+            {% empty %}
+            <div class="empty-state">Chưa có thanh toán đã xác nhận.</div>
+            {% endfor %}
+        </div>
+    </article>
+    {% endif %}
+
+    {% if can_view_training %}
+    <article class="panel panel-wide">
+        <header class="panel-heading">
+            <div>
+                <p class="eyebrow">Đào tạo</p>
+                <h2>Lớp học cần theo dõi</h2>
+            </div>
+            <a href="/admin/academics/class/">Quản lý lớp <span aria-hidden="true">→</span></a>
+        </header>
+        <div class="class-table">
+            <div class="class-row class-header">
+                <span>Lớp học</span><span>Giáo viên</span><span>Lịch học</span><span>Sĩ số</span><span>Trạng thái</span>
+            </div>
+            {% for class in current_classes %}
+            <a class="class-row" href="/admin/academics/class/{{ class.pk }}/change/">
+                <span><strong>{{ class.name }}</strong><small>{{ class.course.name }}</small></span>
+                <span>{{ class.main_teacher.full_name|default:"Chưa phân công" }}</span>
+                <span>{{ class.schedule_text|default:"Chưa cập nhật" }}</span>
+                <span>{{ class.student_count }}/{{ class.max_students }}</span>
+                <span><b class="badge badge-success">{{ class.get_status_display }}</b></span>
+            </a>
+            {% empty %}
+            <div class="empty-state">Chưa có lớp học đang hoạt động.</div>
+            {% endfor %}
+        </div>
+    </article>
+    {% endif %}
+
+    {% if user.role == 'TEACHER' %}
+    <article class="panel panel-wide">
+        <header class="panel-heading"><div><p class="eyebrow">Giảng dạy</p><h2>Lớp của tôi</h2></div></header>
+        <div class="class-table">
+            {% for class in personal_classes %}
+            <div class="class-row teacher-class-row">
+                <span><strong>{{ class.name }}</strong><small>{{ class.course.name }}</small></span>
+                <span>{{ class.schedule_text|default:"Chưa cập nhật lịch" }}</span>
+                <span>{{ class.student_count }} học viên</span>
+                <span><b class="badge badge-success">{{ class.get_status_display }}</b></span>
+            </div>
+            {% empty %}<div class="empty-state">Bạn chưa được phân công lớp đang hoạt động.</div>{% endfor %}
+        </div>
+    </article>
+    {% endif %}
+
+    {% if user.role == 'STUDENT' %}
+    <article class="panel panel-wide">
+        <header class="panel-heading"><div><p class="eyebrow">Học tập</p><h2>Lớp học của tôi</h2></div></header>
+        <div class="record-list">
+            {% for enrollment in personal_enrollments %}
+            <div class="record-row">
+                <span class="record-avatar">{{ enrollment.class_obj.course.name|slice:":1"|upper }}</span>
+                <span class="record-main"><strong>{{ enrollment.class_obj.name }}</strong><small>{{ enrollment.class_obj.schedule_text|default:"Chưa cập nhật lịch" }} · {{ enrollment.class_obj.main_teacher.full_name|default:"Chưa phân công giáo viên" }}</small></span>
+                <span class="badge badge-success">{{ enrollment.get_status_display }}</span>
+            </div>
+            {% empty %}<div class="empty-state">Bạn chưa có lớp học đang hoạt động.</div>{% endfor %}
+        </div>
+    </article>
+    {% endif %}
+</section>
+{% endblock %}

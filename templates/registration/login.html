@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng nhập · CTMS{% endblock %}
+
+{% block body %}
+<main class="auth-shell">
+    <section class="auth-panel">
+        <a class="brand auth-brand" href="/">
+            <span class="brand-mark" aria-hidden="true">中</span>
+            <span><strong>Hán Ngữ Centre</strong><small>Training Management</small></span>
+        </a>
+
+        <div class="auth-form">
+            <h1 class="auth-title">Chào mừng trở lại</h1>
+            <p class="auth-subtitle">Đăng nhập để tiếp tục quản lý trung tâm.</p>
+
+            {% if form.errors %}
+            <div class="form-error" role="alert">
+                Tên đăng nhập hoặc mật khẩu chưa chính xác. Vui lòng thử lại.
+            </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_username">Tên đăng nhập</label>
+                    <input class="form-input" type="text" name="username" id="id_username" autocomplete="username" required autofocus placeholder="Nhập tên đăng nhập">
+                </div>
+                <div class="form-group">
+                    <label for="id_password">Mật khẩu</label>
+                    <div class="input-wrap">
+                        <input class="form-input" type="password" name="password" id="id_password" autocomplete="current-password" required placeholder="Nhập mật khẩu">
+                        <button class="password-toggle" type="button" data-password-toggle aria-controls="id_password">Hiện</button>
+                    </div>
+                </div>
+                <input type="hidden" name="next" value="{{ next|default:'/' }}">
+                <button class="button button-primary auth-submit" type="submit">Đăng nhập</button>
+            </form>
+
+            {% if debug %}
+            <div class="demo-box">
+                <strong>Tài khoản dùng thử:</strong>
+                Quản trị <b>admin / admin123</b> · Tuyển sinh <b>tuyensinh_01 / ctms2026</b> · Kế toán <b>ketoan_01 / ctms2026</b>
+            </div>
+            {% endif %}
+            <p class="auth-footer">© 2026 CTMS · Bảo mật và vận hành bởi Hán Ngữ Centre</p>
+        </div>
+    </section>
+
+    <aside class="auth-visual" aria-label="Giới thiệu hệ thống">
+        <span class="visual-character" aria-hidden="true">学</span>
+        <div class="visual-content">
+            <span class="visual-kicker">Một nền tảng · Một nguồn dữ liệu</span>
+            <h2>Vận hành trung tâm rõ ràng, hiệu quả hơn mỗi ngày.</h2>
+            <p>Quản lý tuyển sinh, lớp học, học viên và tài chính trong một không gian làm việc thống nhất.</p>
+        </div>
+    </aside>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelector('[data-password-toggle]')?.addEventListener('click', (event) => {
+        const input = document.getElementById(event.currentTarget.getAttribute('aria-controls'));
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        event.currentTarget.textContent = show ? 'Ẩn' : 'Hiện';
+    });
+</script>
+{% endblock %}
